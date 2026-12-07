@@ -31,6 +31,37 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// Google Sign-In via access token (useGoogleLogin flow)
+router.post('/google-token', async (req, res) => {
+  try {
+    const { userInfo } = req.body;
+    if (!userInfo || !userInfo.email) return res.status(400).json({ message: 'Invalid user info' });
+
+    const { email, name, picture, sub } = userInfo;
+
+    let user = await User.findOne({ email });
+    if (!user) {
+      const randomPassword = Math.random().toString(36).slice(-12) + Math.random().toString(36).slice(-12) + 'Aa1!';
+      user = await User.create({
+        name: name || email.split('@')[0],
+        email,
+        password: randomPassword,
+        avatar: picture || '',
+        googleId: sub || '',
+      });
+    } else {
+      if (!user.googleId) {
+        await User.updateOne({ _id: user._id }, { googleId: sub || '', avatar: picture || user.avatar });
+      }
+    }
+
+    res.json({ token: sign(user._id), user: { id: user._id, name: user.name, email: user.email, plan: user.plan, role: user.role, avatar: user.avatar } });
+  } catch (err) {
+    console.error('Google token auth error:', err);
+    res.status(500).json({ message: 'Google sign-in failed' });
+  }
+});
+
 // Google Sign-In
 router.post('/google', async (req, res) => {
   try {
