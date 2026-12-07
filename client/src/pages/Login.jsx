@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { GoogleLogin } from "@react-oauth/google";
 import axios from "axios";
+import api from "../api";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -92,7 +93,7 @@ export default function Login() {
               onSuccess={async (credentialResponse) => {
                 try {
                   setError('');
-                  const { data } = await axios.post('/api/auth/google', {
+                  const { data } = await api.post('/api/auth/google', {
                     credential: credentialResponse.credential,
                   });
                   if (!data.token || !data.user) {

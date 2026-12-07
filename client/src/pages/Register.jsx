@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
 import axios from 'axios';
+import api from '../api';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
@@ -108,7 +109,7 @@ export default function Register() {
             <GoogleLogin
               onSuccess={async (credentialResponse) => {
                 try {
-                  const { data } = await axios.post('/api/auth/google', { credential: credentialResponse.credential });
+                  const { data } = await api.post('/api/auth/google', { credential: credentialResponse.credential });
                   localStorage.setItem('ss_token', data.token);
                   localStorage.setItem('ss_user', JSON.stringify(data.user));
                   window.location.href = data.user.role === 'admin' ? '/admin' : '/dashboard';
