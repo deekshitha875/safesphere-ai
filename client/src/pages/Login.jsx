@@ -34,18 +34,20 @@ export default function Login() {
   const handleGoogleSuccess = async (tokenResponse) => {
     try {
       setError('');
-      // Get user info from Google using the access token
+      setError('Getting user info...');
       const userInfo = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
       }).then(r => r.json());
 
+      setError('Signing you in...');
       const { data } = await api.post('/api/auth/google-token', { userInfo });
-      if (!data.token || !data.user) { setError('Google sign-in failed'); return; }
+      if (!data.token || !data.user) { setError('Google sign-in failed: no token returned'); return; }
       localStorage.setItem('ss_token', data.token);
       localStorage.setItem('ss_user', JSON.stringify(data.user));
       window.location.href = data.user.role === 'admin' ? '/admin' : '/dashboard';
     } catch (err) {
-      setError(err?.response?.data?.message || 'Google sign-in failed');
+      const msg = err?.response?.data?.message || err?.message || 'Unknown error';
+      setError('Google sign-in failed: ' + msg);
     }
   };
 
